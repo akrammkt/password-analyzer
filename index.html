@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Password Strength Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #1a1a2e;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            width: 100%;
+            padding: 15px 50px 15px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .password-wrapper input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            color: #666;
+        }
+
+        .email-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .email-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #f5f5f5;
+            border: 8px solid #e0e0e0;
+            transition: all 0.5s;
+        }
+
+        .score-value {
+            font-size: 42px;
+            font-weight: bold;
+        }
+
+        .score-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .strength-text {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .checks-list {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .check-item:last-child {
+            border-bottom: none;
+        }
+
+        .check-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 12px;
+            font-size: 14px;
+            color: white;
+        }
+
+        .check-icon.pass {
+            background: #28a745;
+        }
+
+        .check-icon.fail {
+            background: #dc3545;
+        }
+
+        .tips-section {
+            background: #fff3cd;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .tips-section h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .tip-item {
+            color: #856404;
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .tip-item::before {
+            content: "•";
+            position: absolute;
+            left: 5px;
+        }
+
+        .email-status {
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .email-status.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .email-status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .azure-badge {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .azure-badge p {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .azure-services {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .service-tag {
+            background: #0078d4;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Password Strength Analyzer</h1>
+            <p>Analysez la sécurité de vos mots de passe</p>
+        </div>
+
+        <div class="input-group">
+            <label for="password">Mot de passe à analyser</label>
+            <div class="password-wrapper">
+                <input type="password" id="password" placeholder="Entrez votre mot de passe...">
+                <button type="button" class="toggle-password" onclick="togglePassword()">👁️</button>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="email">Email (optionnel - pour recevoir les résultats)</label>
+            <input type="email" id="email" class="email-input" placeholder="votre@email.com">
+        </div>
+
+        <button class="analyze-btn" onclick="analyzePassword()">
+            Analyser le mot de passe
+        </button>
+
+        <div class="results" id="results">
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyse en cours...</p>
+            </div>
+
+            <div id="resultsContent" style="display: none;">
+                <div class="score-circle" id="scoreCircle">
+                    <span class="score-value" id="scoreValue">0</span>
+                    <span class="score-label">/ 100</span>
+                </div>
+
+                <div class="strength-text" id="strengthText">-</div>
+
+                <div class="checks-list" id="checksList">
+                    <!-- Checks will be inserted here -->
+                </div>
+
+                <div class="tips-section" id="tipsSection" style="display: none;">
+                    <h3>💡 Conseils pour améliorer</h3>
+                    <div id="tipsList"></div>
+                </div>
+
+                <div class="email-status" id="emailStatus"></div>
+            </div>
+        </div>
+
+        <div class="azure-badge">
+            <p>Propulsé par Microsoft Azure</p>
+            <div class="azure-services">
+                <span class="service-tag">Static Web Apps</span>
+                <span class="service-tag">Functions</span>
+                <span class="service-tag">Blob Storage</span>
+                <span class="service-tag">Communication Services</span>
+                <span class="service-tag">Application Insights</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // IMPORTANT: Remplacez cette URL par l'URL de votre Azure Function
+        const API_URL = 'https://func-password-analyzer-bvd7azd2bhhvbzan.spaincentral-01.azurewebsites.net/api/analyzePassword';
+
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const btn = document.querySelector('.toggle-password');
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                btn.textContent = '👁️';
+            }
+        }
+
+        async function analyzePassword() {
+            const password = document.getElementById('password').value;
+            const email = document.getElementById('email').value;
+
+            if (!password) {
+                alert('Veuillez entrer un mot de passe à analyser');
+                return;
+            }
+
+            // Afficher la section résultats avec le loader
+            const results = document.getElementById('results');
+            const loading = document.getElementById('loading');
+            const resultsContent = document.getElementById('resultsContent');
+            
+            results.style.display = 'block';
+            loading.style.display = 'block';
+            resultsContent.style.display = 'none';
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ password, email })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Erreur lors de l\'analyse');
+                }
+
+                const data = await response.json();
+                displayResults(data);
+
+            } catch (error) {
+                console.error('Erreur:', error);
+                loading.style.display = 'none';
+                resultsContent.style.display = 'block';
+                resultsContent.innerHTML = `
+                    <div style="text-align: center; color: #dc3545; padding: 20px;">
+                        <p>❌ Erreur lors de l'analyse</p>
+                        <p style="font-size: 12px; margin-top: 10px;">Vérifiez votre connexion et réessayez</p>
+                    </div>
+                `;
+            }
+        }
+
+        function displayResults(data) {
+            const loading = document.getElementById('loading');
+            const resultsContent = document.getElementById('resultsContent');
+            
+            loading.style.display = 'none';
+            resultsContent.style.display = 'block';
+
+            // Score circle
+            const scoreCircle = document.getElementById('scoreCircle');
+            const scoreValue = document.getElementById('scoreValue');
+            scoreValue.textContent = data.score;
+            scoreCircle.style.borderColor = data.strengthColor;
+            scoreValue.style.color = data.strengthColor;
+
+            // Strength text
+            const strengthText = document.getElementById('strengthText');
+            strengthText.textContent = data.strength;
+            strengthText.style.color = data.strengthColor;
+
+            // Checks list
+            const checksList = document.getElementById('checksList');
+            checksList.innerHTML = `
+                <div class="check-item">
+                    <div class="check-icon ${data.checks.length ? 'pass' : 'fail'}">
+                        ${data.checks.length ? '✓' : '✗'}
+                    </div>
+                    <span>Longueur (8+ caractères)</span>
+                </div>
+                <div class="check-item">
+                    <div class="check-icon ${data.checks.uppercase ? 'pass' : 'fail'}">
+                        ${data.checks.uppercase ? '✓' : '✗'}
+                    </div>
+                    <span>Lettres majuscules</span>
+                </div>
+                <div class="check-item">
+                    <div class="check-icon ${data.checks.lowercase ? 'pass' : 'fail'}">
+                        ${data.checks.lowercase ? '✓' : '✗'}
+                    </div>
+                    <span>Lettres minuscules</span>
+                </div>
+                <div class="check-item">
+                    <div class="check-icon ${data.checks.numbers ? 'pass' : 'fail'}">
+                        ${data.checks.numbers ? '✓' : '✗'}
+                    </div>
+                    <span>Chiffres</span>
+                </div>
+                <div class="check-item">
+                    <div class="check-icon ${data.checks.special ? 'pass' : 'fail'}">
+                        ${data.checks.special ? '✓' : '✗'}
+                    </div>
+                    <span>Caractères spéciaux</span>
+                </div>
+                <div class="check-item">
+                    <div class="check-icon ${data.checks.notBlacklisted ? 'pass' : 'fail'}">
+                        ${data.checks.notBlacklisted ? '✓' : '✗'}
+                    </div>
+                    <span>Pas dans la liste des mots de passe courants</span>
+                </div>
+            `;
+
+            // Tips section
+            const tipsSection = document.getElementById('tipsSection');
+            const tipsList = document.getElementById('tipsList');
+            
+            if (data.tips && data.tips.length > 0) {
+                tipsSection.style.display = 'block';
+                tipsList.innerHTML = data.tips.map(tip => `<div class="tip-item">${tip}</div>`).join('');
+            } else {
+                tipsSection.style.display = 'none';
+            }
+
+            // Email status
+            const emailStatus = document.getElementById('emailStatus');
+            if (data.emailSent !== undefined) {
+                if (data.emailSent) {
+                    emailStatus.className = 'email-status success';
+                    emailStatus.textContent = '✉️ Les résultats ont été envoyés à votre adresse email';
+                } else if (document.getElementById('email').value) {
+                    emailStatus.className = 'email-status error';
+                    emailStatus.textContent = '⚠️ Impossible d\'envoyer l\'email';
+                } else {
+                    emailStatus.className = 'email-status';
+                    emailStatus.style.display = 'none';
+                }
+            }
+        }
+
+        // Permettre l'analyse avec la touche Entrée
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                analyzePassword();
+            }
+        });
+    </script>
+</body>
+</html>
